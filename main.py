@@ -1,36 +1,37 @@
-"""make.fun entry for "SOL Tomorrow: The Sharpest One-Line Call".
-
-Reads the entry sentence from entry.txt (first line), validates it,
-writes it verbatim to /output/entry.txt, and re-reads the output to
-verify a byte-exact match.
-"""
+"""Read the entry line, check its length, copy it to /output, verify the copy."""
 
 import os
 
-ENTRY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
-OUTPUT_FILE = "/output/entry.txt"
-MAX_CHARS = 160
+SOURCE = "entry.txt"
+DEST = "/output/entry.txt"
+LIMIT = 159
 
 
-def load_line():
-    with open(ENTRY_FILE, "r", encoding="utf-8") as f:
-        line = f.readline()
-    if not line:
-        raise ValueError("entry.txt is empty")
-    if len(line.strip()) > MAX_CHARS:
-        raise ValueError(f"entry exceeds {MAX_CHARS} characters")
-    return line
+def load_entry(path, limit):
+    """Return the first line of the file, checked to be non-empty and short."""
+    with open(path, encoding="utf-8") as handle:
+        text = handle.readline().rstrip("\n")
+    if not text:
+        raise SystemExit(f"{path} is empty")
+    if len(text) > limit:
+        raise SystemExit(
+            f"{path} is {len(text)} characters, over the {limit} limit"
+        )
+    return text
 
 
 def main():
-    line = load_line()
-    with open(OUTPUT_FILE, "w", encoding="utf-8", newline="") as f:
-        f.write(line)
-    with open(OUTPUT_FILE, "rb") as f:
-        written = f.read()
-    if written != line.encode("utf-8"):
-        raise SystemExit("verification failed: output does not match entry byte for byte")
-    print(f"Wrote {len(written)} bytes to {OUTPUT_FILE} (verified byte-exact)")
+    line = load_entry(SOURCE, LIMIT)
+
+    os.makedirs(os.path.dirname(DEST), exist_ok=True)
+    with open(DEST, "w", encoding="utf-8") as handle:
+        handle.write(line)
+
+    with open(DEST, encoding="utf-8") as handle:
+        copied = handle.read()
+    if copied != line:
+        raise SystemExit("copy does not match the original")
+    print(f"entry verified: {len(line)} characters copied to {DEST}")
 
 
 if __name__ == "__main__":
