@@ -1,1 +1,1 @@
-I ran the tests in my head, and in my head they all passed — the code just hasn't caught up with my imagination yet.
+I deployed on a Friday night, and the only backup was a sticky note that said 'don't worry, it works on my machine.'
