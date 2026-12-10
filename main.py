@@ -2,7 +2,7 @@
 
 import os
 
-SOURCE = "entry.txt"
+SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
 DEST = "/output/entry.txt"
 LIMIT = 159
 
